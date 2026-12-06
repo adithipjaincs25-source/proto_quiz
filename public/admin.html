@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocol Quiz | Admin</title><link rel="stylesheet" href="/app.css"><script src="/admin.js" defer></script></head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><p class="eyebrow">ADMIN PORTAL</p><h1>Quiz control room</h1><p class="muted">Manage the quiz and review team progress.</p></div>
+      <button id="logout" class="secondary compact" type="button">Sign out</button>
+    </header>
+    <p id="message" class="message" role="status"></p>
+    <section class="admin-section controls-section">
+      <div><h2>Quiz access</h2><p class="muted">Players can start while the quiz is open.</p></div>
+      <div class="control-actions"><span id="quizState" class="status-pill">Loading…</span><button id="quizToggle" class="primary compact" type="button" disabled>Open quiz</button></div>
+    </section>
+    <section class="admin-section">
+      <div class="section-heading"><div><h2>Leaderboard</h2><p class="muted">Refreshes every 3 seconds. Select a team to inspect its attempt.</p></div><button id="exportResults" class="secondary compact" type="button">Export all results CSV</button></div>
+      <div class="table-wrap"><table class="leaderboard-table"><thead><tr><th>Rank</th><th>Team</th><th>Members</th><th>Score</th><th>Total time</th><th>Status</th><th>Submit reason</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="7" class="muted">Loading teams…</td></tr></tbody></table></div>
+    </section>
+    <section id="detailPanel" class="admin-section detail-panel" hidden>
+      <div class="section-heading detail-heading"><div><p class="eyebrow">TEAM RESULTS</p><h2 id="detailTitle">Team</h2><p id="detailMembers" class="muted"></p></div><div class="control-actions"><button id="forceSubmit" class="secondary compact" type="button">Force-submit</button><button id="resetAttempt" class="danger compact" type="button">Reset attempt</button></div></div>
+      <p id="detailSummary" class="muted"></p>
+      <div class="table-wrap"><table class="question-results"><thead><tr><th>Question</th><th>Given answer</th><th>Correct answer</th><th>Result</th><th>Time spent</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+      <h3>Violation log</h3><ul id="violationRows" class="violation-list"></ul>
+    </section>
+    <details class="admin-section account-section">
+      <summary>Generate team sign-in slips</summary>
+      <form id="generateForm" class="generate-form">
+        <label for="count">Number of teams</label><input id="count" type="number" min="1" max="200" value="10" required>
+        <button class="primary compact" type="submit">Generate teams</button>
+      </form>
+      <p id="credentialMessage" class="muted"></p>
+      <div class="table-wrap"><table><thead><tr><th>Team ID</th><th>Password</th></tr></thead><tbody id="credentialRows"><tr><td colspan="2" class="muted">No new credentials generated this session.</td></tr></tbody></table></div>
+      <button id="downloadCredentials" class="secondary compact" type="button" disabled>Download credentials CSV</button>
+    </details>
+  </main>
+</body>
+</html>

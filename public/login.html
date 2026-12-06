@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocol Quiz | Sign in</title><link rel="stylesheet" href="/app.css"><script src="/login.js" defer></script></head>
+<body>
+  <main class="card narrow">
+    <p class="eyebrow">COLLEGE EVENT</p><h1>Protocol Quiz</h1><p class="muted">Sign in to continue.</p>
+    <div class="tabs" role="tablist"><button class="tab active" data-mode="player" type="button">Player</button><button class="tab" data-mode="admin" type="button">Admin</button></div>
+    <form id="loginForm">
+      <label id="userLabel" for="username">Team ID</label><input id="username" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Sign in</button><p id="message" class="message" role="status"></p>
+    </form>
+    <form id="profileForm" hidden>
+      <h2>Set up your team</h2><p class="muted">Enter your team name and both member names.</p>
+      <label for="teamName">Team name</label><input id="teamName" required maxlength="80">
+      <label for="memberOne">Member 1</label><input id="memberOne" required maxlength="80">
+      <label for="memberTwo">Member 2</label><input id="memberTwo" required maxlength="80">
+      <button class="primary" type="submit">Save and continue</button><p id="profileMessage" class="message" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

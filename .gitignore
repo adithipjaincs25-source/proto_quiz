@@ -1,0 +1,11 @@
+node_modules/
+.env*
+AGENTS.md
+data/quiz.sqlite
+data/quiz.sqlite-shm
+data/quiz.sqlite-wal
+.vercel/
+sources/
+
+.vercel
+.env*

@@ -1,0 +1,6 @@
+node_modules/
+sources/
+AGENTS.md
+data/quiz.sqlite
+data/quiz.sqlite-shm
+data/quiz.sqlite-wal
