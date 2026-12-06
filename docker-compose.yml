@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexacorp-postgres
+    environment:
+      POSTGRES_USER: nexacorp
+      POSTGRES_PASSWORD: nexacorp_dev_password
+      POSTGRES_DB: nexacorp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexacorp -d nexacorp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexacorp-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexacorp-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://nexacorp:nexacorp_dev_password@postgres:5432/nexacorp
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+      TZ: UTC
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

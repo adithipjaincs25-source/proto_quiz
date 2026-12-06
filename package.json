@@ -2,16 +2,47 @@
   "name": "protocol-quiz-portal",
   "version": "1.0.0",
   "private": true,
-  "description": "A small proctored college quiz portal",
+  "description": "Protocol Quiz (Round 1) & NexaCorp Co-op Mission (Round 2) unified event portal",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "loadtest": "node loadtest.js" },
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "docs"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "dev:r2-api": "npm --workspace=@nexacorp/api run dev",
+    "dev:r2-web": "npm --workspace=@nexacorp/web run dev",
+    "build": "npm --workspace=@nexacorp/api run build && npm --workspace=@nexacorp/web run build",
+    "typecheck": "npm --workspace=@nexacorp/api run typecheck && npm --workspace=@nexacorp/web run typecheck",
+    "test": "npm --workspace=@nexacorp/api run test && npm --workspace=@nexacorp/web run test",
+    "test:concurrency": "npm --workspace=@nexacorp/api run test:concurrency",
+    "db:generate": "npm --workspace=@nexacorp/api run db:generate",
+    "db:migrate": "npm --workspace=@nexacorp/api run db:migrate",
+    "migrate": "npm --workspace=@nexacorp/api run migrate",
+    "seed:admin": "npm --workspace=@nexacorp/api run seed:admin",
+    "seed:mission": "npm --workspace=@nexacorp/api run seed:mission",
+    "seed:loadtest": "npm --workspace=@nexacorp/api run seed:loadtest",
+    "cleanup:loadtest": "npm --workspace=@nexacorp/api run cleanup:loadtest",
+    "retain:purge": "npm --workspace=@nexacorp/api run retain:purge",
+    "pentest:basic": "npm --workspace=@nexacorp/api run pentest:basic",
+    "audit:routes": "npm --workspace=@nexacorp/api run audit:routes",
+    "audit:ci": "npm audit --omit=dev --audit-level=high",
+    "loadtest": "node loadtest.js",
+    "docs:dev": "npm --workspace=@nexacorp/docs run docs:dev",
+    "docs:build": "npm --workspace=@nexacorp/docs run docs:build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
     "@libsql/client": "^0.18.0",
+    "bcryptjs": "^2.4.3",
     "better-sqlite3": "^13.2.0",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
-    "helmet": "^8.1.0"
+    "helmet": "^8.1.0",
+    "pg": "^8.14.1"
   }
 }

@@ -1,45 +1,108 @@
-# Protocol Quiz Portal
+# Protocol Quiz Portal & NexaCorp Round 2 Co-op Mission
 
-A college-event quiz portal with a browser-only player experience and an Express/SQLite server. Public hosting uses Vercel for the site and Turso for persistent SQLite-compatible storage.
+A unified two-round college event platform combining:
+- **Round 1 — Protocol Quiz Portal**: A 10-question proctored quiz with per-question 2-minute locks, a 20-minute overall timer, cheat sheet, admin control room, and CSV export (`/` -> `/login.html`, `/quiz.html`, `/admin.html`, `/api/*`).
+- **Round 2 — NexaCorp Co-op Mission**: A 45-minute 2-player cyber-investigation game with 5 stages + exit code, team lobby, real-time collaboration, evidence board, AI coach, and admin analytics (`/r2/*`, `/api/r2/*`).
 
-## Public website
+---
 
-Players and administrators only need a browser. Node.js runs on the server, not on each player's laptop.
+## Project Structure
 
-To publish:
-
-1. Push this project to a Git provider, then import that repository into a Vercel project. Vercel also supports deploying the folder with `npx vercel` after signing in with `npx vercel login`.
-2. Connect a Turso database to the Vercel project using the Turso integration, or create a Turso database and add `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the Vercel project's environment variables.
-3. Set `ADMIN_USER`, `ADMIN_PASSWORD`, and `SESSION_SECRET` in Vercel. The admin username and password must each be at least 8 characters. Use a long, random session secret and keep it stable across deployments.
-4. Deploy to Production. Vercel provides a public `*.vercel.app` URL that people can open from any laptop; they do not install Node or run a local server.
-
-The deployed app uses Turso because Vercel function filesystems do not persist application data between invocations. The local `data/quiz.sqlite` file is used only when running outside Vercel. The app detects the Turso environment variables and uses the remote SQLite-compatible database automatically.
-
-For a database backup, use the Turso CLI while authenticated: `turso db export <database-name> --output-file protocol-backup.db`.
-
-## Run locally
-
-Local development requires Node.js 22 or newer and npm. Set credentials in PowerShell, generate a session secret once, save it securely, and reuse the same value after restarts:
-
-```powershell
-$env:ADMIN_USER = "eventadmin"
-$env:ADMIN_PASSWORD = "use-a-unique-password"
-node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-$env:SESSION_SECRET = "paste-the-saved-secret-here"
-npm install
-npm start
+```text
+.
+├── server.js               # Unified HTTP server (Express R1 + Fastify R2 at /api/r2 + Vue SPA at /r2)
+├── db.js                   # R1 DB adapter (PostgreSQL unified DB, or SQLite/Turso fallback)
+├── loadtest.js             # R1 50-team load test
+├── public/                 # R1 static HTML/CSS/JS (login.html, quiz.html, admin.html)
+├── data/                   # R1 questions.json
+├── apps/
+│   ├── api/                # R2 Fastify + TypeScript + Drizzle ORM API & unified DB migrations
+│   └── web/                # R2 Vue 3 + Vite + Pinia SPA (built to apps/web/dist, served at /r2)
+├── docs/                   # VitePress documentation site
+├── seed/                   # R2 mission seed data
+├── load/                   # R2 load & event simulation scripts
+├── docker-compose.yml      # Local PostgreSQL 16 & Redis 7 services
+├── Dockerfile              # Container build
+└── .env.example            # Combined environment variable template
 ```
 
-The server listens on port `3000` by default and prints a LAN URL. To use a different port, set `$env:PORT` before `npm start`. Local SQLite is stored at `data/quiz.sqlite`; stop the server before copying that file for backup.
+---
 
-## Event operation
+## Prerequisites
 
-Open the public URL and select **Admin** to sign in. Generate team IDs and download the credential CSV before distributing team slips. Open the quiz when teams are ready. Players select **Player**, sign in with their team ID and password, then enter their team and member names at first login.
+- **Node.js** `>= 22` and **npm**
+- **PostgreSQL 16** (unified database for both Round 1 `quiz_*` tables and Round 2 tables)
+- **Redis 7** (required for Round 2 sessions, rate limiting, and realtime pub/sub)
 
-## Load test
+---
 
-Run `npm run loadtest` to start a temporary local server and database, simulate 50 teams signing in, starting, answering all 10 questions, and submitting, then report errors and p95 request and workflow latency. The temporary test data is removed afterward and does not change the event database.
+## Setup & Environment Variables
 
-## Proctoring limits
+1. Copy `.env.example` to `.env` and fill in strong secrets:
 
-The portal requests fullscreen where supported and detects when the quiz page is hidden, loses focus, exits fullscreen, or closes. Those events submit the attempt and are recorded with timestamps. A browser cannot block players from opening other apps, using another device, or otherwise bypassing browser checks. Invigilators are still needed during the event.
+   ```bash
+   cp .env.example .env
+   ```
+
+   Key variables to set in `.env`:
+   - `PORT` (default `3000`)
+   - **Round 1**: `ADMIN_USER`, `ADMIN_PASSWORD` (min 8 chars), `SESSION_SECRET` (min 32 chars)
+   - **Round 2 & Unified DB**: `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`, `ANSWER_HMAC_PEPPER`, `ASSET_SIGNING_SECRET`, `FIELD_ENCRYPTION_KEY` (base64 32 bytes), `CORS_ORIGINS`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `EVENT_REGISTRATION_CODE`
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Start PostgreSQL & Redis (or use Docker):
+
+   ```bash
+   docker compose up -d postgres redis
+   ```
+
+4. Apply unified database migrations and seed Round 2 data:
+
+   ```bash
+   npm run migrate
+   npm run seed:admin
+   npm run seed:mission
+   ```
+
+---
+
+## Build & Run
+
+1. Build Round 2 API and Web SPA:
+
+   ```bash
+   npm run build
+   ```
+
+2. Start the unified server:
+
+   ```bash
+   npm start
+   ```
+
+   - **Round 1 Portal**: `http://localhost:3000/` (`/login.html`, `/quiz.html`, `/admin.html`)
+   - **Round 2 Portal**: `http://localhost:3000/r2/` (`/r2/lobby`, `/r2/login`, `/r2/admin`, `/r2/leaderboard`)
+   - **Round 2 Health**: `http://localhost:3000/api/r2/healthz` and `/api/r2/readyz`
+
+### Development Mode
+
+- Unified server watch: `npm run dev`
+- Round 2 API hot-reload: `npm run dev:r2-api`
+- Round 2 Web Vite dev server (port `5173`): `npm run dev:r2-web`
+- Documentation site: `npm run docs:dev`
+
+---
+
+## Verification & Testing
+
+```bash
+npm run typecheck      # Typecheck R2 API & Web
+npm run build          # Build R2 API & Web (with SRI hashes)
+npm test               # Run R2 API & Web Vitest suites (pass DATABASE_URL & REDIS_URL)
+npm run loadtest       # Run R1 50-team load test against isolated SQLite DB
+```
