@@ -1,0 +1,2 @@
+ALTER TABLE "teams" ADD COLUMN "swap_requested_by" uuid;--> statement-breakpoint
+ALTER TABLE "teams" ADD CONSTRAINT "teams_swap_requested_by_users_id_fk" FOREIGN KEY ("swap_requested_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;

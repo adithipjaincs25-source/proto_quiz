@@ -1,0 +1,36 @@
+{
+  "mainMissionName": "NexaCorp Round 2 Co-op Mission",
+  "exitCode": "FAKE_EXIT_00",
+  "stages": [
+    {
+      "position": 1,
+      "fields": [
+        { "fieldKey": "passphrase", "answer": "FAKE_PASS_1" }
+      ]
+    },
+    {
+      "position": 2,
+      "fields": [
+        { "fieldKey": "sender_domain", "answer": "fake-domain.example" }
+      ]
+    },
+    {
+      "position": 3,
+      "fields": [
+        { "fieldKey": "true_time", "answer": "12:00" }
+      ]
+    },
+    {
+      "position": 4,
+      "fields": [
+        { "fieldKey": "suspect", "answer": "Fake Suspect" }
+      ]
+    },
+    {
+      "position": 5,
+      "fields": [
+        { "fieldKey": "archive_key", "answer": "FAKE_KEY_5" }
+      ]
+    }
+  ]
+}

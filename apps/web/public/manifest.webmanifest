@@ -1,0 +1,9 @@
+{
+  "name": "NexaCorp Round 2 Co-op Mission",
+  "short_name": "NexaCorp R2",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c1016",
+  "theme_color": "#3b82f6",
+  "description": "Live 45-minute 2-player cyber-investigation co-op mission."
+}
